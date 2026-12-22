@@ -1466,7 +1466,8 @@ case "$2" in
 esac
 
 case "$RESTIC_REPO" in
-  sftp*) ping_target=${RESTIC_REPO#sftp*@} ; ping_target=${ping_target%:*} ; ping -c 1 "$ping_target" > /dev/null ; ping_code="$?" ;;
+  # Check the repository itself: hosts such as Hetzner Storage Boxes do not answer ICMP ping
+  sftp*) restic cat config > /dev/null 2>&1 ; ping_code="$?" ;;
   rclone*) ping_target=${RESTIC_REPO#rclone:} ; rclone about "$ping_target" > /dev/null ; ping_code="$?" ;;
   /*) dir "$RESTIC_REPO" 2>/dev/null 1>/dev/null ; ping_code="$?" ;;
 esac
